@@ -10,6 +10,7 @@ import WeatherDetails from './components/WeatherDetails';
 import SharePanel from './components/SharePanel';
 import LoadingSkeleton from './components/LoadingSkeleton';
 import WeatherBackground from './components/WeatherBackground';
+import CalendarPanel from './components/CalendarPanel';
 import { fetchWeatherByCity, fetchWeatherByCoords } from './services/weatherApi';
 import { getRecommendations } from './services/recommendationEngine';
 
@@ -23,6 +24,26 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [recsLoading, setRecsLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  const [events, setEvents] = useState(() => {
+    const saved = localStorage.getItem('weatherwise_events');
+    if (saved) {
+      try { return JSON.parse(saved); } catch (e) { return []; }
+    }
+    return [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem('weatherwise_events', JSON.stringify(events));
+  }, [events]);
+
+  const handleAddEvent = (evt) => {
+    setEvents(prev => [...prev, { ...evt, id: Date.now() }]);
+  };
+
+  const handleRemoveEvent = (id) => {
+    setEvents(prev => prev.filter(e => e.id !== id));
+  };
 
   // Load weather data
   const loadWeather = useCallback(async (cityOrCoords) => {
@@ -48,11 +69,11 @@ function App() {
     // Fetch AI recommendations
     if (data.current) {
       setRecsLoading(true);
-      const recs = await getRecommendations(data.current, data.hourly, data.airQuality);
+      const recs = await getRecommendations(data.current, data.hourly, data.airQuality, null, events);
       setRecommendations(recs);
       setRecsLoading(false);
     }
-  }, []);
+  }, [events]);
 
   // Handle custom Chat Context for AI
   const handleAskAI = async (userContextText) => {
@@ -62,7 +83,8 @@ function App() {
       weatherData.current, 
       weatherData.hourly, 
       weatherData.airQuality, 
-      userContextText
+      userContextText,
+      events
     );
     setRecommendations(recs);
     setRecsLoading(false);
@@ -147,6 +169,11 @@ function App() {
                   sunrise={current.sunrise}
                   sunset={current.sunset}
                   timezone={current.timezone}
+                />
+                <CalendarPanel 
+                  events={events} 
+                  onAddEvent={handleAddEvent} 
+                  onRemoveEvent={handleRemoveEvent} 
                 />
               </div>
             </div>

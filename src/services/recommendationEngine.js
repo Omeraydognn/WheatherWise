@@ -7,7 +7,7 @@ const CACHE_TTL = 15 * 60 * 1000;
 /**
  * Build prompt for Gemini from weather data
  */
-const buildPrompt = (weather, hourly, airQuality, userContext) => {
+const buildPrompt = (weather, hourly, airQuality, userContext, events) => {
   const now = new Date();
   const hour = now.getHours();
   const timeOfDay = hour < 6 ? 'night' : hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : hour < 21 ? 'evening' : 'night';
@@ -42,13 +42,17 @@ Current conditions:`;
 4. Professional, direct, and helpful tone. No conversational filler like "Hi there".
 5. Anticipate upcoming forecast changes.`;
 
-  // MOCK CALENDAR INTEGRATION FOR HACKATHON
-  prompt += `\n\n📅 SMART CALENDAR COLLISION DETECTION:
-The user has the following upcoming events on their calendar today:
-- 15:00: Sahilde Açık Hava Konseri (Outdoor)
-You MUST proactively cross-reference this event with the 24-hour forecast data specifically for 15:00. 
-If the weather is bad (e.g., Rain Prob > 20%, Wind > 25km/h, or extreme temp), YOU MUST generate a category "Alert" insight as your VERY FIRST card.
-Example: "🚨 AI Warning: The 15:00 outdoor concert will likely be disrupted by 45km/h winds. Consider rescheduling or preparing for severe weather."`;
+  // DYNAMIC CALENDAR INTEGRATION
+  if (events && events.length > 0) {
+    prompt += `\n\n📅 PROACTIVE EVENT PLANNER (COLLISION DETECTION):
+The user has scheduled the following upcoming events today:`;
+    events.forEach(evt => {
+      prompt += `\n- ${evt.time}: ${evt.title}`;
+    });
+    prompt += `\nYou MUST proactively cross-reference these events with the exact 24-hour forecast data for those specific hours. 
+If the weather is bad (e.g., Rain Prob > 20%, Wind > 25km/h, or extreme temp) exactly when an event happens, YOU MUST generate a category "Alert" insight as your VERY FIRST card warning them.
+Example: "AI Warning: Your 15:00 Picnic will likely be disrupted by 45km/h winds. Consider rescheduling to 11:00 or preparing for severe weather."`;
+  }
 
   // Inject User Custom Context
   if (userContext && userContext.trim().length > 0) {
@@ -101,11 +105,12 @@ const getFallbackRecommendations = (weather) => {
 /**
  * Get AI-powered recommendations for current weather
  */
-export const getRecommendations = async (weather, hourly = [], airQuality = null, userContext = null) => {
+export const getRecommendations = async (weather, hourly = [], airQuality = null, userContext = null, events = []) => {
   if (!weather) return getFallbackRecommendations({});
 
   const sanitizedContext = userContext ? userContext.replace(/\s+/g, '-').slice(0, 50) : 'default';
-  const cacheKey = `${weather.city}-${weather.temp}-${weather.condition}-${sanitizedContext}-noemoji`;
+  const eventHash = events && events.length > 0 ? `evt-${events.length}` : 'no-evt';
+  const cacheKey = `${weather.city}-${weather.temp}-${weather.condition}-${sanitizedContext}-${eventHash}-noemoji`;
   
   const cached = cache.get(cacheKey);
   if (cached && (Date.now() - cached.timestamp < CACHE_TTL)) {
@@ -113,7 +118,7 @@ export const getRecommendations = async (weather, hourly = [], airQuality = null
   }
 
   try {
-    const prompt = buildPrompt(weather, hourly, airQuality, userContext);
+    const prompt = buildPrompt(weather, hourly, airQuality, userContext, events);
     const response = await callGemini(prompt);
     const recommendations = parseGeminiJSON(response);
 
