@@ -170,13 +170,15 @@ function App() {
                   sunset={current.sunset}
                   timezone={current.timezone}
                 />
-                <CalendarPanel 
-                  events={events} 
-                  onAddEvent={handleAddEvent} 
-                  onRemoveEvent={handleRemoveEvent} 
-                />
               </div>
             </div>
+
+            {/* Dynamic Event Planner */}
+            <CalendarPanel 
+              events={events} 
+              onAddEvent={handleAddEvent} 
+              onRemoveEvent={handleRemoveEvent} 
+            />
 
             {/* AI Recommendations */}
             <RecommendationPanel
