@@ -1,0 +1,228 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) var(--space-xl);
+  margin-bottom: var(--space-xl);
+  position: relative;
+  z-index: 100;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+}
+
+.header-logo-icon {
+  font-size: 1.8rem;
+  color: var(--color-white);
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+}
+
+.header-brand {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--color-white);
+}
+
+.header-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  max-width: 400px;
+  margin: 0 var(--space-lg);
+  position: relative;
+}
+
+.search-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  background: var(--color-white-10);
+  border: 1px solid var(--color-white-15);
+  border-radius: var(--radius-xl);
+  padding: var(--space-sm) var(--space-lg);
+  color: var(--color-white-70);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  width: 100%;
+  max-width: 280px;
+}
+
+.search-trigger:hover {
+  background: var(--color-white-15);
+  color: var(--color-white);
+}
+
+.search-container {
+  position: relative;
+  width: 100%;
+  max-width: 350px;
+}
+
+.search-input {
+  width: 100%;
+  background: var(--color-white-10);
+  border: 1px solid var(--color-white-30);
+  border-radius: var(--radius-xl);
+  padding: var(--space-sm) var(--space-lg);
+  padding-left: 36px;
+  padding-right: 36px;
+  color: var(--color-white);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  outline: none;
+  transition: all var(--transition-base);
+}
+
+.search-input::placeholder {
+  color: var(--color-white-50);
+}
+
+.search-input:focus {
+  border-color: var(--color-white-50);
+  background: var(--color-white-15);
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-white-50);
+  font-size: 1rem;
+  z-index: 1;
+}
+
+.search-close {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--color-white-50);
+  cursor: pointer;
+  font-size: 1.1rem;
+  display: flex;
+  padding: 4px;
+  z-index: 1;
+}
+
+.search-close:hover {
+  color: var(--color-white);
+}
+
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  padding: var(--space-sm);
+  z-index: 200;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.search-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-white);
+  cursor: pointer;
+  font-family: var(--font-family);
+  text-align: left;
+  transition: background var(--transition-fast);
+}
+
+.search-result:hover {
+  background: var(--color-white-15);
+}
+
+.search-result-name {
+  font-size: var(--font-size-base);
+  font-weight: 500;
+}
+
+.search-result-detail {
+  font-size: var(--font-size-xs);
+  color: var(--color-white-50);
+}
+
+.search-loading {
+  text-align: center;
+  padding: var(--space-lg);
+  color: var(--color-white-50);
+  font-size: var(--font-size-sm);
+}
+
+.header-right {
+  flex-shrink: 0;
+}
+
+.header-datetime {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.header-date {
+  font-size: var(--font-size-xs);
+  color: var(--color-white-70);
+  font-weight: 500;
+}
+
+.header-time {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .header {
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .header-brand {
+    font-size: var(--font-size-sm);
+  }
+
+  .header-center {
+    margin: 0 var(--space-sm);
+  }
+
+  .header-date {
+    display: none;
+  }
+
+  .search-trigger span {
+    display: none;
+  }
+
+  .search-trigger {
+    max-width: 40px;
+    padding: var(--space-sm);
+    justify-content: center;
+  }
+
+  .search-container {
+    position: fixed;
+    top: var(--space-sm);
+    left: var(--space-sm);
+    right: var(--space-sm);
+    max-width: none;
+    z-index: 1000;
+  }
+}

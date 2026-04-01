@@ -1,0 +1,99 @@
+.loading-container {
+  padding: var(--space-xl);
+}
+
+.loading-hero {
+  margin-bottom: var(--space-2xl);
+}
+
+.loading-temp {
+  width: 150px;
+  height: 60px;
+  margin-bottom: var(--space-lg);
+}
+
+.loading-condition {
+  width: 200px;
+  height: 24px;
+  margin-bottom: var(--space-sm);
+}
+
+.loading-desc {
+  width: 160px;
+  height: 16px;
+  margin-bottom: var(--space-lg);
+}
+
+.loading-advice {
+  width: 100%;
+  max-width: 400px;
+  height: 50px;
+  margin-bottom: var(--space-md);
+}
+
+.loading-location {
+  width: 120px;
+  height: 16px;
+}
+
+.loading-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-md);
+  margin-bottom: var(--space-2xl);
+}
+
+.loading-card {
+  padding: var(--space-lg);
+}
+
+.loading-card-title {
+  width: 80px;
+  height: 12px;
+  margin-bottom: var(--space-md);
+}
+
+.loading-card-value {
+  width: 100px;
+  height: 28px;
+  margin-bottom: var(--space-md);
+}
+
+.loading-card-chart {
+  width: 100%;
+  height: 60px;
+}
+
+.loading-weekly {
+  padding: var(--space-lg);
+}
+
+.loading-weekly-days {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.loading-weekly-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+}
+
+.loading-day-name {
+  width: 28px;
+  height: 10px;
+}
+
+.loading-day-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50% !important;
+}
+
+.loading-day-temp {
+  width: 24px;
+  height: 12px;
+}

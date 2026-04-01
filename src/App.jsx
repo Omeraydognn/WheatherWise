@@ -1,121 +1,188 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState, useEffect, useCallback } from 'react';
+import Header from './components/Header';
+import HeroWeather from './components/HeroWeather';
+import WindCard from './components/WindCard';
+import SunCard from './components/SunCard';
+import WeeklyForecast from './components/WeeklyForecast';
+import RecommendationPanel from './components/RecommendationPanel';
+import HourlyForecast from './components/HourlyForecast';
+import WeatherDetails from './components/WeatherDetails';
+import SharePanel from './components/SharePanel';
+import LoadingSkeleton from './components/LoadingSkeleton';
+import WeatherBackground from './components/WeatherBackground';
+import { fetchWeatherByCity, fetchWeatherByCoords } from './services/weatherApi';
+import { getRecommendations } from './services/recommendationEngine';
+
+import './App.css';
+
+const DEFAULT_CITY = 'Istanbul';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [weatherData, setWeatherData] = useState(null);
+  const [recommendations, setRecommendations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [recsLoading, setRecsLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  // Load weather data
+  const loadWeather = useCallback(async (cityOrCoords) => {
+    setLoading(true);
+    setError(null);
+    setRecommendations([]);
+
+    let data;
+    if (typeof cityOrCoords === 'string') {
+      data = await fetchWeatherByCity(cityOrCoords);
+    } else {
+      data = await fetchWeatherByCoords(cityOrCoords.lat, cityOrCoords.lon, cityOrCoords.name);
+    }
+
+    if (data.error) {
+      setError(data.error);
+      setLoading(false);
+      return;
+    }
+
+    setWeatherData(data);
+    setLoading(false);
+    // Fetch AI recommendations
+    if (data.current) {
+      setRecsLoading(true);
+      const recs = await getRecommendations(data.current, data.hourly, data.airQuality);
+      setRecommendations(recs);
+      setRecsLoading(false);
+    }
+  }, []);
+
+  // Handle custom Chat Context for AI
+  const handleAskAI = async (userContextText) => {
+    if (!weatherData?.current) return;
+    setRecsLoading(true);
+    const recs = await getRecommendations(
+      weatherData.current, 
+      weatherData.hourly, 
+      weatherData.airQuality, 
+      userContextText
+    );
+    setRecommendations(recs);
+    setRecsLoading(false);
+  };
+
+  // Initial load — try geolocation, fallback to default city
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          loadWeather({ lat: position.coords.latitude, lon: position.coords.longitude });
+        },
+        () => {
+          loadWeather(DEFAULT_CITY);
+        },
+        { timeout: 5000 }
+      );
+    } else {
+      loadWeather(DEFAULT_CITY);
+    }
+  }, [loadWeather]);
+
+  // Handle city selection from search
+  const handleCitySelect = (city) => {
+    if (city.lat && city.lon) {
+      loadWeather({ lat: city.lat, lon: city.lon });
+    } else {
+      loadWeather(city.name);
+    }
+  };
+
+  const current = weatherData?.current;
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app">
+      {/* Animated Weather Background */}
+      <WeatherBackground 
+        condition={current?.condition} 
+        isDay={current?.isDay} 
+      />
 
-      <div className="ticks"></div>
+      {/* Main container */}
+      <div className="app-container">
+        <Header
+          onCitySelect={handleCitySelect}
+          currentCity={current?.city}
+        />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {error && (
+          <div className="error-container glass-card-static animate-fadeIn" id="error-message">
+            <div className="error-icon">⚠️</div>
+            <div className="error-text">
+              <p className="error-title">Oops! Something went wrong</p>
+              <p className="error-detail">{error}</p>
+            </div>
+            <button
+              className="error-retry"
+              onClick={() => loadWeather(DEFAULT_CITY)}
+              id="retry-button"
+            >
+              Try Again
+            </button>
+          </div>
+        )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        {loading ? (
+          <LoadingSkeleton />
+        ) : current ? (
+          <main className="main-content">
+            {/* Hero + Side cards */}
+            <div className="hero-section">
+              <div className="hero-primary">
+                <HeroWeather weather={current} recommendation={recommendations} />
+              </div>
+              <div className="hero-sidebar">
+                <WindCard
+                  speed={current.windSpeed}
+                  deg={current.windDeg}
+                  gust={current.windGust}
+                />
+                <SunCard
+                  sunrise={current.sunrise}
+                  sunset={current.sunset}
+                  timezone={current.timezone}
+                />
+              </div>
+            </div>
+
+            {/* AI Recommendations */}
+            <RecommendationPanel
+              recommendations={recommendations}
+              loading={recsLoading}
+              onAskAI={handleAskAI}
+            />
+
+            {/* Hourly Forecast */}
+            <HourlyForecast hourly={weatherData?.hourly} />
+
+            {/* Weekly Forecast */}
+            <WeeklyForecast daily={weatherData?.daily} />
+
+            {/* Weather Details */}
+            <WeatherDetails 
+              weather={current} 
+              hourly={weatherData?.hourly} 
+              airQuality={weatherData?.airQuality} 
+            />
+
+            {/* Share Panel */}
+            <SharePanel weather={current} recommendations={recommendations} />
+
+            {/* Footer */}
+            <footer className="app-footer">
+              <p>WeatherWise • Powered by OpenWeatherMap</p>
+            </footer>
+          </main>
+        ) : null}
+      </div>
+    </div>
+  );
 }
 
-export default App
+export default App;

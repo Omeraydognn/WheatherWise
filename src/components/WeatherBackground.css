@@ -1,0 +1,103 @@
+/* WeatherBackground.css */
+
+.weather-background-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  overflow: hidden;
+  background-color: #070e1a; /* fallback */
+}
+
+/* Photographic Background */
+.wb-photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  transition: background-image 1.5s ease-in-out;
+}
+
+/* Vignette Overlay for text readability (Glassmorphism relies on dark contrast) */
+.wb-vignette {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: 
+    radial-gradient(circle at center, transparent 0%, rgba(0, 0, 0, 0.4) 100%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.7) 100%);
+  pointer-events: none;
+}
+
+.wb-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* --- PARTICLES (Rain, Snow, Stars) --- */
+
+.wb-particles {
+  perspective: 1000px;
+}
+
+.wb-particle {
+  position: absolute;
+  background: white;
+  will-change: transform, opacity;
+}
+
+/* Rain Drop */
+.wb-rain {
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.9));
+  border-radius: 2px;
+  animation-name: fallRain;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes fallRain {
+  0% { transform: translateY(-100px) rotate(10deg); }
+  100% { transform: translateY(100vh) rotate(10deg); }
+}
+
+/* Snow Flake */
+.wb-snow {
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px rgba(255,255,255,0.8);
+  animation-name: fallSnow;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-iteration-count: infinite;
+}
+
+@keyframes fallSnow {
+  0% { transform: translate(0, -10px) rotate(0deg); }
+  50% { transform: translate(30px, 50vh) rotate(180deg); opacity: 1; }
+  100% { transform: translate(-30px, 100vh) rotate(360deg); opacity: 0; }
+}
+
+/* Star */
+.wb-star {
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 12px 2px rgba(255, 255, 255, 0.9);
+  animation-name: twinkleStar;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+@keyframes twinkleStar {
+  0% { transform: scale(0.5); opacity: 0.2; }
+  100% { transform: scale(1.2); opacity: 1; }
+}

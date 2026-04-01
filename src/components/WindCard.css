@@ -1,0 +1,91 @@
+.wind-card {
+  padding: var(--space-lg);
+}
+
+.wind-card-header {
+  margin-bottom: var(--space-md);
+}
+
+.wind-card-title {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-white-70);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.wind-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.wind-speed {
+  text-align: center;
+}
+
+.wind-speed-value {
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  color: var(--color-white);
+}
+
+.wind-details {
+  display: flex;
+  gap: var(--space-lg);
+  justify-content: center;
+}
+
+.wind-detail-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.wind-detail-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-white-50);
+  text-transform: uppercase;
+}
+
+.wind-detail-value {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+.wind-compass {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-sm);
+}
+
+.wind-compass-svg {
+  width: 90px;
+  height: 90px;
+}
+
+.compass-ring {
+  fill: none;
+  stroke: var(--color-white-15);
+  stroke-width: 1.5;
+}
+
+.compass-label {
+  fill: var(--color-white-50);
+  font-size: 9px;
+  text-anchor: middle;
+  font-family: var(--font-family);
+  font-weight: 500;
+}
+
+.compass-needle {
+  stroke: var(--color-white-90);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.compass-arrow {
+  fill: var(--color-white-90);
+}

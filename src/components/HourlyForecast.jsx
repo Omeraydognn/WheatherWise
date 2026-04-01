@@ -1,0 +1,38 @@
+import { FaClock, FaDroplet } from 'react-icons/fa6';
+import { formatTemp, formatTime } from '../utils/formatters';
+import './HourlyForecast.css';
+
+const getIconUrl = (icon) => {
+  if (!icon) return '';
+  if (icon.startsWith('//')) return `https:${icon}`;
+  if (icon.startsWith('http')) return icon;
+  return icon;
+};
+
+const HourlyForecast = ({ hourly }) => {
+  if (!hourly || hourly.length === 0) return null;
+
+  return (
+    <div className="hourly-forecast glass-card animate-fadeInUp delay-3" id="hourly-forecast">
+      <div className="hourly-header">
+        <span className="hourly-title"><FaClock style={{marginRight: '8px'}} /> 24-Hour Forecast</span>
+      </div>
+      <div className="hourly-scroll-container">
+        {hourly.map((hour, index) => (
+          <div className="hourly-item" key={hour.dt}>
+            <span className="hourly-time">
+              {index === 0 ? 'Now' : formatTime(hour.dt)}
+            </span>
+            <img src={getIconUrl(hour.icon)} alt={hour.condition} className="hourly-icon-img" />
+            <span className="hourly-temp">{formatTemp(hour.temp)}</span>
+            <span className="hourly-pop">
+              <span className="pop-drop"><FaDroplet size={10} color="#87ceeb" /></span> {hour.pop}%
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default HourlyForecast;

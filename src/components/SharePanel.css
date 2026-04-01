@@ -1,0 +1,168 @@
+.share-panel {
+  margin-bottom: var(--space-2xl);
+}
+
+.share-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-xl);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--color-white);
+  border: none;
+  cursor: pointer;
+  width: 100%;
+  justify-content: center;
+}
+
+.share-toggle svg {
+  font-size: 1.2rem;
+}
+
+.share-content {
+  padding: var(--space-xl);
+  margin-top: var(--space-md);
+}
+
+.share-heading {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--color-white);
+  margin-bottom: var(--space-xs);
+}
+
+.share-sub {
+  font-size: var(--font-size-sm);
+  color: var(--color-white-50);
+  margin-bottom: var(--space-xl);
+}
+
+/* Story Card */
+.story-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  padding: var(--space-2xl) var(--space-xl);
+  margin-bottom: var(--space-xl);
+  background: linear-gradient(135deg, #4a90d9, #6bb3f0, #87ceeb);
+  min-height: 250px;
+}
+
+.story-card-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(ellipse at 60% 30%, rgba(255,255,255,0.2) 0%, transparent 60%);
+}
+
+.story-card-content {
+  position: relative;
+  z-index: 1;
+}
+
+.story-brand {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-white-70);
+  margin-bottom: var(--space-lg);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.story-temp {
+  font-size: var(--font-size-4xl);
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: var(--space-sm);
+}
+
+.story-condition {
+  font-size: var(--font-size-lg);
+  font-weight: 500;
+  text-transform: capitalize;
+  margin-bottom: var(--space-sm);
+}
+
+.story-city {
+  font-size: var(--font-size-base);
+  color: var(--color-white-70);
+  margin-bottom: var(--space-lg);
+}
+
+.story-advice {
+  font-size: var(--font-size-sm);
+  color: var(--color-white-90);
+  background: var(--color-white-15);
+  padding: var(--space-md);
+  border-radius: var(--radius-sm);
+  line-height: 1.4;
+}
+
+/* Share Buttons */
+.share-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-sm);
+}
+
+.share-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-md) var(--space-sm);
+  border-radius: var(--radius-md);
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--color-white);
+  transition: all var(--transition-base);
+}
+
+.share-btn svg {
+  font-size: 1.4rem;
+}
+
+.share-twitter {
+  background: rgba(29, 161, 242, 0.3);
+}
+
+.share-twitter:hover {
+  background: rgba(29, 161, 242, 0.5);
+}
+
+.share-whatsapp {
+  background: rgba(37, 211, 102, 0.3);
+}
+
+.share-whatsapp:hover {
+  background: rgba(37, 211, 102, 0.5);
+}
+
+.share-telegram {
+  background: rgba(0, 136, 204, 0.3);
+}
+
+.share-telegram:hover {
+  background: rgba(0, 136, 204, 0.5);
+}
+
+.share-copy {
+  background: var(--color-white-10);
+}
+
+.share-copy:hover {
+  background: var(--color-white-15);
+}
+
+@media (max-width: 480px) {
+  .share-buttons {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
