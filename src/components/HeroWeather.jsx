@@ -13,9 +13,9 @@ const getIconUrl = (icon) => {
 const HeroWeather = ({ weather, recommendation }) => {
   if (!weather) return null;
 
-  const mainRec = recommendation && recommendation.length > 0
-    ? recommendation[0].advice
-    : 'Loading smart advice...';
+  const summaryRec = recommendation?.find(r => r.category === 'Summary');
+  const fallbackRec = recommendation && recommendation.length > 0 ? recommendation[0].advice : 'Loading smart advice...';
+  const mainRec = summaryRec ? summaryRec.advice : fallbackRec;
 
   return (
     <section className="hero animate-fadeInUp" id="hero-weather">

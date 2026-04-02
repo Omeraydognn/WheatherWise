@@ -1,0 +1,221 @@
+/* ===== Modal Overlay ===== */
+.detail-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+}
+
+/* ===== Modal Container ===== */
+.detail-modal {
+  width: 100%;
+  max-width: 420px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 16px 64px rgba(0, 0, 0, 0.5);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-white-20) transparent;
+}
+
+/* ===== Header ===== */
+.detail-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.detail-modal-header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.detail-modal-icon {
+  font-size: 1.2rem;
+}
+
+.detail-modal-name {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  color: var(--color-white);
+}
+
+.detail-modal-close {
+  background: var(--color-white-10);
+  border: 1px solid var(--color-white-15);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-white-70);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.detail-modal-close:hover {
+  background: var(--color-white-20);
+  color: var(--color-white);
+}
+
+/* ===== Current Value ===== */
+.detail-modal-current {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.detail-modal-current-value {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--color-white);
+  letter-spacing: -1px;
+}
+
+.detail-modal-current-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-white-50);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ===== Chart ===== */
+.detail-modal-chart {
+  background: var(--color-white-05);
+  border-radius: var(--radius-md);
+  padding: var(--space-md) var(--space-sm);
+  border: 1px solid var(--color-white-10);
+}
+
+/* ===== Tooltip ===== */
+.detail-modal-tooltip {
+  background: rgba(20, 20, 40, 0.95);
+  border: 1px solid var(--color-white-20);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detail-modal-tooltip-time {
+  font-size: 0.7rem;
+  color: var(--color-white-50);
+}
+
+.detail-modal-tooltip-value {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+/* ===== Stats Row ===== */
+.detail-modal-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-sm);
+}
+
+.detail-modal-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-sm);
+  background: var(--color-white-05);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-white-10);
+}
+
+.detail-modal-stat-label {
+  font-size: 0.65rem;
+  color: var(--color-white-50);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.detail-modal-stat-value {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+/* ===== Daily Summary ===== */
+.detail-modal-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.detail-modal-summary-title {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-white);
+  margin: 0;
+}
+
+.detail-modal-summary-text {
+  font-size: var(--font-size-sm);
+  color: var(--color-white-70);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ===== About Section ===== */
+.detail-modal-about {
+  background: var(--color-white-05);
+  border: 1px solid var(--color-white-10);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.detail-modal-about-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-white-50);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-modal-about-text {
+  font-size: var(--font-size-xs);
+  color: var(--color-white-50);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ===== Mobile ===== */
+@media (max-width: 480px) {
+  .detail-modal-overlay {
+    padding: var(--space-md);
+  }
+
+  .detail-modal {
+    padding: var(--space-lg);
+    max-height: 90vh;
+  }
+
+  .detail-modal-current-value {
+    font-size: 2rem;
+  }
+}

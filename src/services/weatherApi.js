@@ -16,41 +16,38 @@ const safe = (val, fallback = null) => {
  */
 const getWMOMapping = (code, isDay = 1) => {
   const d = isDay ? 'd' : 'n';
-  const mapping = {
-    0: { text: 'Clear sky', icon: `01${d}` },
-    1: { text: 'Mainly clear', icon: `02${d}` },
-    2: { text: 'Partly cloudy', icon: `03${d}` },
-    3: { text: 'Overcast', icon: `04${d}` },
-    45: { text: 'Fog', icon: `50${d}` },
-    48: { text: 'Depositing rime fog', icon: `50${d}` },
-    51: { text: 'Light drizzle', icon: `09${d}` },
-    53: { text: 'Moderate drizzle', icon: `09${d}` },
-    55: { text: 'Dense drizzle', icon: `09${d}` },
-    56: { text: 'Light freezing drizzle', icon: `09${d}` },
-    57: { text: 'Dense freezing drizzle', icon: `09${d}` },
-    61: { text: 'Slight rain', icon: `10${d}` },
-    63: { text: 'Moderate rain', icon: `10${d}` },
-    65: { text: 'Heavy rain', icon: `10${d}` },
-    66: { text: 'Light freezing rain', icon: `13${d}` },
-    67: { text: 'Heavy freezing rain', icon: `13${d}` },
-    71: { text: 'Slight snow fall', icon: `13${d}` },
-    73: { text: 'Moderate snow fall', icon: `13${d}` },
-    75: { text: 'Heavy snow fall', icon: `13${d}` },
-    77: { text: 'Snow grains', icon: `13${d}` },
-    80: { text: 'Slight rain showers', icon: `09${d}` },
-    81: { text: 'Moderate rain showers', icon: `09${d}` },
-    82: { text: 'Violent rain showers', icon: `09${d}` },
-    85: { text: 'Slight snow showers', icon: `13${d}` },
-    86: { text: 'Heavy snow showers', icon: `13${d}` },
-    95: { text: 'Thunderstorm', icon: `11${d}` },
-    96: { text: 'Thunderstorm with slight hail', icon: `11${d}` },
-    99: { text: 'Thunderstorm with heavy hail', icon: `11${d}` },
+  
+  // Map WMO codes to OpenWeatherMap icon codes
+  const owmIconCode = {
+    0: `01${d}`, 1: `02${d}`, 2: `03${d}`, 3: `04${d}`,
+    45: `50${d}`, 48: `50${d}`,
+    51: `09${d}`, 53: `09${d}`, 55: `09${d}`, 56: `09${d}`, 57: `09${d}`,
+    61: `10${d}`, 63: `10${d}`, 65: `10${d}`, 66: `13${d}`, 67: `13${d}`,
+    71: `13${d}`, 73: `13${d}`, 75: `13${d}`, 77: `13${d}`,
+    80: `09${d}`, 81: `09${d}`, 82: `09${d}`, 85: `13${d}`, 86: `13${d}`,
+    95: `11${d}`, 96: `11${d}`, 99: `11${d}`,
   };
 
-  const match = mapping[code] || { text: 'Unknown', icon: `03${d}` };
+  const textMapping = {
+    0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
+    45: 'Fog', 48: 'Depositing rime fog',
+    51: 'Light drizzle', 53: 'Moderate drizzle', 55: 'Dense drizzle',
+    56: 'Light freezing drizzle', 57: 'Dense freezing drizzle',
+    61: 'Slight rain', 63: 'Moderate rain', 65: 'Heavy rain',
+    66: 'Light freezing rain', 67: 'Heavy freezing rain',
+    71: 'Slight snow fall', 73: 'Moderate snow fall', 75: 'Heavy snow fall', 77: 'Snow grains',
+    80: 'Slight rain showers', 81: 'Moderate rain showers', 82: 'Violent rain showers',
+    85: 'Slight snow showers', 86: 'Heavy snow showers',
+    95: 'Thunderstorm', 96: 'Thunderstorm with slight hail', 99: 'Thunderstorm with heavy hail',
+  };
+
+  const iconCode = owmIconCode[code] || `03${d}`;
+  const text = textMapping[code] || 'Unknown';
+
   return {
-    ...match,
-    iconUrl: `https://openweathermap.org/img/wn/${match.icon}@4x.png`
+    text,
+    icon: iconCode,
+    iconUrl: `https://openweathermap.org/img/wn/${iconCode}@2x.png`
   };
 };
 
@@ -154,10 +151,31 @@ const parseISOToUnix = (isoStr) => {
 };
 
 /**
+ * Reverse geocode coordinates to City Name using BigDataCloud's free API
+ */
+const fetchLocationName = async (lat, lon) => {
+  try {
+    const res = await axios.get(`https://api.bigdatacloud.net/data/reverse-geocode-client`, {
+      params: { latitude: lat, longitude: lon, localityLanguage: 'en' }
+    });
+    return res.data.city || res.data.locality || res.data.principalSubdivision || 'Unknown Location';
+  } catch (error) {
+    console.warn('Reverse geocoding failed:', error);
+    return 'Unknown Location';
+  }
+};
+
+/**
  * Main Fetch Data by Coordinates
  */
 export const fetchWeatherByCoords = async (lat, lon, cityName = 'Current Location') => {
   try {
+    let finalCityName = cityName;
+    if (cityName === 'Current Location') {
+      const resolvedName = await fetchLocationName(lat, lon);
+      finalCityName = resolvedName;
+    }
+
     // 1. Fetch main weather data
     const weatherRes = await axios.get(WEATHER_URL, {
       params: {
@@ -197,7 +215,7 @@ export const fetchWeatherByCoords = async (lat, lon, cityName = 'Current Locatio
       console.warn('AQI fetch failed, skipping', e);
     }
 
-    const current = normalizeCurrent(weatherRes.data, { name: cityName, lat, lon });
+    const current = normalizeCurrent(weatherRes.data, { name: finalCityName, lat, lon });
     const { daily, hourly } = normalizeForecast(weatherRes.data);
 
     // Merge daily data into current

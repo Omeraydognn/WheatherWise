@@ -23,6 +23,7 @@
 
 .weekly-days {
   display: flex;
+  justify-content: space-between; /* Distribute space evenly */
   gap: var(--space-sm);
   overflow-x: auto;
   padding-bottom: var(--space-sm);
@@ -43,6 +44,7 @@
   background: var(--color-white-05);
   border-radius: var(--radius-md);
   min-width: 75px;
+  flex: 1; /* Allow cards to stretch and fill the space */
   flex-shrink: 0;
   transition: all var(--transition-base);
   cursor: default;

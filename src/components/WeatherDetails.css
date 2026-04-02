@@ -23,7 +23,13 @@
   align-items: center;
   gap: var(--space-md);
   padding: var(--space-lg);
-  cursor: default;
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+
+.detail-item:hover {
+  background: var(--color-white-15);
+  transform: translateY(-2px);
 }
 
 .detail-icon {

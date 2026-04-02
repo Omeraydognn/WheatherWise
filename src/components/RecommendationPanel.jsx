@@ -164,7 +164,7 @@ const RecommendationPanel = ({ recommendations, loading, onAskAI }) => {
         </div>
       ) : (
         <div className="rec-grid">
-          {recommendations?.map((rec, i) => {
+          {recommendations?.filter(r => r.category !== 'Summary').map((rec, i) => {
             const isAlert = rec.category.toLowerCase().includes('alert');
             return (
               <div className={`rec-card glass-card ${isAlert ? 'alert-card' : ''}`} key={`insight-${i}`}>

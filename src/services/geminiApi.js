@@ -21,10 +21,13 @@ export const callGemini = async (prompt) => {
       },
       body: JSON.stringify({
         model: 'google/gemini-2.5-flash',
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.7,
-        top_p: 0.9,
-        max_tokens: 1024,
+        messages: [
+          { role: 'system', content: 'You are WeatherWise AI, an elite meteorological advisor. You always provide data-driven, specific, and actionable weather insights backed by exact numbers. You respond ONLY in valid JSON arrays.' },
+          { role: 'user', content: prompt }
+        ],
+        temperature: 0.75,
+        top_p: 0.92,
+        max_tokens: 2048,
       }),
     });
 

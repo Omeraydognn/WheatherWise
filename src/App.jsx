@@ -32,10 +32,34 @@ function App() {
     }
     return [];
   });
+  
+  const [savedCities, setSavedCities] = useState(() => {
+    const saved = localStorage.getItem('weatherwise_saved_cities');
+    if (saved) {
+      try { return JSON.parse(saved); } catch (e) { return []; }
+    }
+    return [];
+  });
 
   useEffect(() => {
     localStorage.setItem('weatherwise_events', JSON.stringify(events));
   }, [events]);
+
+  useEffect(() => {
+    localStorage.setItem('weatherwise_saved_cities', JSON.stringify(savedCities));
+  }, [savedCities]);
+
+  const handleAddSavedCity = (city) => {
+    setSavedCities(prev => {
+      // Avoid duplicates
+      if (prev.some(c => c.name === city.name && c.lat === city.lat && c.lon === city.lon)) return prev;
+      return [...prev, city];
+    });
+  };
+
+  const handleRemoveSavedCity = (city) => {
+    setSavedCities(prev => prev.filter(c => !(c.name === city.name && c.lat === city.lat && c.lon === city.lon)));
+  };
 
   const handleAddEvent = (evt) => {
     setEvents(prev => [...prev, { ...evt, id: Date.now() }]);
@@ -110,7 +134,7 @@ function App() {
   // Handle city selection from search
   const handleCitySelect = (city) => {
     if (city.lat && city.lon) {
-      loadWeather({ lat: city.lat, lon: city.lon });
+      loadWeather({ lat: city.lat, lon: city.lon, name: city.name });
     } else {
       loadWeather(city.name);
     }
@@ -130,7 +154,10 @@ function App() {
       <div className="app-container">
         <Header
           onCitySelect={handleCitySelect}
-          currentCity={current?.city}
+          currentWeather={current}
+          savedCities={savedCities}
+          onAddSavedCity={handleAddSavedCity}
+          onRemoveSavedCity={handleRemoveSavedCity}
         />
 
         {error && (
@@ -173,13 +200,6 @@ function App() {
               </div>
             </div>
 
-            {/* Dynamic Event Planner */}
-            <CalendarPanel 
-              events={events} 
-              onAddEvent={handleAddEvent} 
-              onRemoveEvent={handleRemoveEvent} 
-            />
-
             {/* AI Recommendations */}
             <RecommendationPanel
               recommendations={recommendations}
@@ -198,6 +218,13 @@ function App() {
               weather={current} 
               hourly={weatherData?.hourly} 
               airQuality={weatherData?.airQuality} 
+            />
+
+            {/* Dynamic Event Planner */}
+            <CalendarPanel 
+              events={events} 
+              onAddEvent={handleAddEvent} 
+              onRemoveEvent={handleRemoveEvent} 
             />
 
             {/* Share Panel */}

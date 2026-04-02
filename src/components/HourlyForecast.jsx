@@ -23,7 +23,12 @@ const HourlyForecast = ({ hourly }) => {
             <span className="hourly-time">
               {index === 0 ? 'Now' : formatTime(hour.dt)}
             </span>
-            <img src={getIconUrl(hour.icon)} alt={hour.condition} className="hourly-icon-img" />
+            <img
+              src={getIconUrl(hour.icon)}
+              alt={hour.condition}
+              className="hourly-icon-img"
+              onError={(e) => { e.target.onerror = null; e.target.src = 'https://openweathermap.org/img/wn/03d@2x.png'; }}
+            />
             <span className="hourly-temp">{formatTemp(hour.temp)}</span>
             <span className="hourly-pop">
               <span className="pop-drop"><FaDroplet size={10} color="#87ceeb" /></span> {hour.pop}%

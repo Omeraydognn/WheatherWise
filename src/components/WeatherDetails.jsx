@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { 
   FaTemperatureHalf, 
   FaDroplet, 
@@ -9,9 +10,12 @@ import {
   FaCloud 
 } from 'react-icons/fa6';
 import { formatHumidity, formatPressure, formatVisibility, formatTemp, safeDisplay } from '../utils/formatters';
+import DetailModal from './DetailModal';
 import './WeatherDetails.css';
 
 const WeatherDetails = ({ weather, hourly, airQuality }) => {
+  const [selectedDetail, setSelectedDetail] = useState(null);
+
   if (!weather) return null;
 
   const currentPop = hourly && hourly.length > 0 ? hourly[0].pop : null;
@@ -31,22 +35,38 @@ const WeatherDetails = ({ weather, hourly, airQuality }) => {
   if (details.length === 0) return null;
 
   return (
-    <div className="details animate-fadeInUp delay-5" id="weather-details">
-      <div className="details-header">
-        <span className="details-title">Weather Details</span>
-      </div>
-      <div className="details-grid">
-        {details.map((detail) => (
-          <div className="detail-item glass-card" key={detail.label}>
-            <span className="detail-icon">{detail.icon}</span>
-            <div className="detail-content">
-              <span className="detail-label">{detail.label}</span>
-              <span className="detail-value">{detail.value}</span>
+    <>
+      <div className="details animate-fadeInUp delay-5" id="weather-details">
+        <div className="details-header">
+          <span className="details-title">Weather Details</span>
+        </div>
+        <div className="details-grid">
+          {details.map((detail) => (
+            <div
+              className="detail-item glass-card"
+              key={detail.label}
+              onClick={() => setSelectedDetail(detail)}
+            >
+              <span className="detail-icon">{detail.icon}</span>
+              <div className="detail-content">
+                <span className="detail-label">{detail.label}</span>
+                <span className="detail-value">{detail.value}</span>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
-    </div>
+
+      {selectedDetail && (
+        <DetailModal
+          detail={selectedDetail}
+          hourly={hourly}
+          weather={weather}
+          airQuality={airQuality}
+          onClose={() => setSelectedDetail(null)}
+        />
+      )}
+    </>
   );
 };
 

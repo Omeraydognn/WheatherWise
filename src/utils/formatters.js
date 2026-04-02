@@ -1,4 +1,5 @@
 import { format, fromUnixTime } from 'date-fns';
+import { tr } from 'date-fns/locale';
 
 /**
  * Format temperature — returns '—' for null/undefined
@@ -65,7 +66,7 @@ export const formatTime = (timestamp, timezone = 0) => {
   if (!timestamp) return '—';
   try {
     const date = fromUnixTime(timestamp);
-    return format(date, 'HH:mm');
+    return format(date, 'HH:mm', { locale: tr });
   } catch {
     return '—';
   }
@@ -78,7 +79,7 @@ export const formatHour = (timestamp) => {
   if (!timestamp) return '—';
   try {
     const date = fromUnixTime(timestamp);
-    return format(date, 'h a');
+    return format(date, 'HH:mm', { locale: tr });
   } catch {
     return '—';
   }
@@ -91,7 +92,7 @@ export const formatDay = (timestamp) => {
   if (!timestamp) return '—';
   try {
     const date = fromUnixTime(timestamp);
-    return format(date, 'EEE');
+    return format(date, 'EEEE', { locale: tr }); // Use full day name to avoid confusing short acronyms
   } catch {
     return '—';
   }
@@ -104,7 +105,7 @@ export const formatDate = (timestamp) => {
   if (!timestamp) return '—';
   try {
     const date = fromUnixTime(timestamp);
-    return format(date, 'EEEE, MMM d');
+    return format(date, 'EEEE, d MMM', { locale: tr });
   } catch {
     return '—';
   }
@@ -114,14 +115,14 @@ export const formatDate = (timestamp) => {
  * Format current date for header
  */
 export const formatCurrentDate = () => {
-  return format(new Date(), 'EEEE, MMMM d');
+  return format(new Date(), 'EEEE, d MMMM', { locale: tr });
 };
 
 /**
  * Format current time for header
  */
 export const formatCurrentTime = () => {
-  return format(new Date(), 'h:mm a');
+  return format(new Date(), 'HH:mm', { locale: tr });
 };
 
 /**

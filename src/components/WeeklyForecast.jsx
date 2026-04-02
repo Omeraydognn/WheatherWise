@@ -55,7 +55,12 @@ const WeeklyForecast = ({ daily }) => {
             <span className="weekly-day-name">
               {i === 0 ? 'Today' : formatDay(day.dt)}
             </span>
-            <img src={getIconUrl(day.icon)} alt={day.condition} className="weekly-day-icon-img" />
+            <img
+              src={getIconUrl(day.icon)}
+              alt={day.condition}
+              className="weekly-day-icon-img"
+              onError={(e) => { e.target.onerror = null; e.target.src = 'https://openweathermap.org/img/wn/03d@2x.png'; }}
+            />
             <div className="weekly-day-temps">
               <span className="weekly-day-high">{formatTemp(day.tempMax)}</span>
               <span className="weekly-day-low">{formatTemp(day.tempMin)}</span>

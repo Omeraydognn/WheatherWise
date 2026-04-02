@@ -1,11 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
 import { WiCloud } from 'react-icons/wi';
-import { IoSearch, IoClose } from 'react-icons/io5';
+import { IoSearch, IoClose, IoBookmark, IoBookmarkOutline } from 'react-icons/io5';
 import { formatCurrentDate, formatCurrentTime } from '../utils/formatters';
 import { searchCities } from '../services/weatherApi';
 import './Header.css';
 
-const Header = ({ onCitySelect, currentCity }) => {
+const Header = ({ onCitySelect, currentWeather, savedCities, onAddSavedCity, onRemoveSavedCity }) => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -13,6 +13,8 @@ const Header = ({ onCitySelect, currentCity }) => {
   const [currentTime, setCurrentTime] = useState(formatCurrentTime());
   const inputRef = useRef(null);
   const debounceRef = useRef(null);
+
+  const isSaved = currentWeather && savedCities?.some(c => c.name === currentWeather.city);
 
   // Update time every minute
   useEffect(() => {
@@ -75,7 +77,7 @@ const Header = ({ onCitySelect, currentCity }) => {
               <IoClose />
             </button>
 
-            {results.length > 0 && (
+            {query.trim().length >= 2 && results.length > 0 && (
               <div className="search-dropdown glass-card-strong">
                 {results.map((city, i) => (
                   <button
@@ -84,8 +86,31 @@ const Header = ({ onCitySelect, currentCity }) => {
                     onClick={() => handleSelect(city)}
                     id={`search-result-${i}`}
                   >
-                    <span className="search-result-name">{city.name}</span>
-                    <span className="search-result-detail">{city.state ? `${city.state}, ` : ''}{city.country}</span>
+                    <div className="search-result-info">
+                      <span className="search-result-name">{city.name}</span>
+                      <span className="search-result-detail">{city.state ? `${city.state}, ` : ''}{city.country}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {query.trim().length < 2 && savedCities && savedCities.length > 0 && (
+              <div className="search-dropdown glass-card-strong">
+                <div className="search-dropdown-title">Saved Locations</div>
+                {savedCities.map((city, i) => (
+                  <button
+                    key={`saved-${city.lat}-${city.lon}-${i}`}
+                    className="search-result"
+                    onClick={() => handleSelect(city)}
+                  >
+                    <div className="search-result-info">
+                      <span className="search-result-name">{city.name}</span>
+                      <span className="search-result-detail">{city.country}</span>
+                    </div>
+                    <div className="save-icon-wrapper" onClick={(e) => { e.stopPropagation(); onRemoveSavedCity(city); }}>
+                      <IoBookmark className="save-icon active" />
+                    </div>
                   </button>
                 ))}
               </div>
@@ -98,10 +123,27 @@ const Header = ({ onCitySelect, currentCity }) => {
             )}
           </div>
         ) : (
-          <button className="search-trigger" onClick={() => setSearchOpen(true)} id="search-trigger">
-            <IoSearch />
-            <span>{currentCity || 'Search city'}</span>
-          </button>
+          <div className="current-location-group">
+            <button className="search-trigger" onClick={() => setSearchOpen(true)} id="search-trigger">
+              <IoSearch />
+              <span>{currentWeather?.city || 'Search city'}</span>
+            </button>
+            {currentWeather && (
+              <button 
+                className={`save-location-btn ${isSaved ? 'active' : ''}`}
+                onClick={() => {
+                  if (isSaved) {
+                    onRemoveSavedCity({ name: currentWeather.city, lat: currentWeather.coord.lat, lon: currentWeather.coord.lon });
+                  } else {
+                    onAddSavedCity({ name: currentWeather.city, country: currentWeather.country, lat: currentWeather.coord.lat, lon: currentWeather.coord.lon });
+                  }
+                }}
+                title={isSaved ? "Remove from saved" : "Save location"}
+              >
+                {isSaved ? <IoBookmark /> : <IoBookmarkOutline />}
+              </button>
+            )}
+          </div>
         )}
       </div>
 
