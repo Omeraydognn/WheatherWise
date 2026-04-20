@@ -14,16 +14,16 @@
 /* Photographic Background */
 .wb-photo {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  top: -10%;
+  left: -10%;
+  width: 120%;
+  height: 120%;
   background-size: cover;
   background-position: center;
   transition: background-image 1.5s ease-in-out;
 }
 
-/* Vignette Overlay for text readability (Glassmorphism relies on dark contrast) */
+/* Vignette Overlay for text readability */
 .wb-vignette {
   position: absolute;
   top: 0;
@@ -38,14 +38,14 @@
 
 .wb-layer {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  top: -20%;
+  left: -20%;
+  width: 140%;
+  height: 140%;
   pointer-events: none;
 }
 
-/* --- PARTICLES (Rain, Snow, Stars) --- */
+/* --- DYNAMIC PARTICLES ENGINE --- */
 
 .wb-particles {
   perspective: 1000px;
@@ -53,13 +53,12 @@
 
 .wb-particle {
   position: absolute;
-  background: white;
   will-change: transform, opacity;
 }
 
-/* Rain Drop */
+/* Rain Drop (Slanted by Wind) */
 .wb-rain {
-  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.9));
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.8));
   border-radius: 2px;
   animation-name: fallRain;
   animation-timing-function: linear;
@@ -67,27 +66,29 @@
 }
 
 @keyframes fallRain {
-  0% { transform: translateY(-100px) rotate(10deg); }
-  100% { transform: translateY(100vh) rotate(10deg); }
+  0% { transform: translate(0, -10vh) rotate(var(--wind-slant, 0deg)); }
+  100% { transform: translate(var(--wind-x, 0px), 120vh) rotate(var(--wind-slant, 0deg)); }
 }
 
-/* Snow Flake */
+/* Snow Flake (Drifting by Wind) */
 .wb-snow {
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 0 0 10px rgba(255,255,255,0.8);
+  box-shadow: 0 0 8px 2px rgba(255,255,255,0.7);
   animation-name: fallSnow;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
 
 @keyframes fallSnow {
-  0% { transform: translate(0, -10px) rotate(0deg); }
-  50% { transform: translate(30px, 50vh) rotate(180deg); opacity: 1; }
-  100% { transform: translate(-30px, 100vh) rotate(360deg); opacity: 0; }
+  0% { transform: translate(0, -10vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(calc(var(--wind-x, 0px) / 2 + 20px), 50vh) rotate(180deg); }
+  90% { opacity: 1; }
+  100% { transform: translate(var(--wind-x, 0px), 120vh) rotate(360deg); opacity: 0; }
 }
 
-/* Star */
+/* Star (Twinkling) */
 .wb-star {
   border-radius: 50%;
   background: #ffffff;
@@ -98,6 +99,40 @@
 }
 
 @keyframes twinkleStar {
-  0% { transform: scale(0.5); opacity: 0.2; }
+  0% { transform: scale(0.5); opacity: 0.1; }
   100% { transform: scale(1.2); opacity: 1; }
+}
+
+/* Clouds / Fog (Drifting horizontally based on wind) */
+.wb-cloud {
+  border-radius: 50%;
+  background: radial-gradient(circle at center, rgba(255,255,255,0.15) 0%, transparent 70%);
+  filter: blur(20px);
+  animation-name: driftCloud;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes driftCloud {
+  0% { transform: translateX(-20vw); opacity: 0; }
+  10% { opacity: var(--cloud-opacity, 0.5); }
+  90% { opacity: var(--cloud-opacity, 0.5); }
+  100% { transform: translateX(calc(100vw + var(--wind-x, 200px))); opacity: 0; }
+}
+
+/* Sunbeams (Rotating Slowly) */
+.wb-sunbeam {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.15), transparent);
+  transform-origin: top center;
+  top: -10%;
+  border-radius: 100% 100% 0 0;
+  animation-name: rotateSunbeam;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  animation-timing-function: ease-in-out;
+}
+
+@keyframes rotateSunbeam {
+  0% { transform: rotate(calc(var(--base-angle) - 15deg)) scaleY(1); opacity: 0.3; }
+  100% { transform: rotate(calc(var(--base-angle) + 15deg)) scaleY(1.2); opacity: 0.6; }
 }

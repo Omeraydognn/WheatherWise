@@ -1,5 +1,6 @@
-import { formatTemp, safeDisplay } from '../utils/formatters';
+import { formatTemp } from '../utils/formatters';
 import { IoLocationSharp } from 'react-icons/io5';
+import { motion } from 'framer-motion';
 import './HeroWeather.css';
 
 const getIconUrl = (icon) => {
@@ -18,12 +19,30 @@ const HeroWeather = ({ weather, recommendation }) => {
   const mainRec = summaryRec ? summaryRec.advice : fallbackRec;
 
   return (
-    <section className="hero animate-fadeInUp" id="hero-weather">
+    <motion.section 
+      className="hero" 
+      id="hero-weather"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, ease: "easeOut" }}
+    >
       <div className="hero-main">
         <div className="hero-left">
-          <h1 className="hero-temp">{formatTemp(weather.temp)}</h1>
+          <motion.h1 
+            className="hero-temp"
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.2, duration: 0.5, type: 'spring' }}
+          >
+            {formatTemp(weather.temp)}
+          </motion.h1>
 
-          <div className="hero-condition">
+          <motion.div 
+            className="hero-condition"
+            initial={{ x: -20, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ delay: 0.3, duration: 0.5 }}
+          >
             <img
               src={getIconUrl(weather.icon)}
               alt={weather.description || 'Weather'}
@@ -37,9 +56,16 @@ const HeroWeather = ({ weather, recommendation }) => {
                 {weather.description || '—'}
               </p>
             </div>
-          </div>
+          </motion.div>
 
-          <p className="hero-advice">{mainRec}</p>
+          <motion.p 
+            className="hero-advice"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5, duration: 0.8 }}
+          >
+            {mainRec}
+          </motion.p>
 
           <div className="hero-meta">
             <div className="hero-location">
@@ -61,7 +87,7 @@ const HeroWeather = ({ weather, recommendation }) => {
           </div>
         </div>
       </div>
-    </section>
+    </motion.section>
   );
 };
 

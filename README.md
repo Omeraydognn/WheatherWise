@@ -1,16 +1,81 @@
-# React + Vite
+# ☁️ WeatherWise
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+> **The Premium, AI-Powered Meteorological Assistant.**
+> Translating raw meteorological data into actionable, human-centric lifestyle guidance.
 
-Currently, two official plugins are available:
+![WeatherWise Interface](public/vite.svg) *(Replace with actual screenshot in repo)*
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🏆 Project Overview (The Business Problem & Solution)
 
-## React Compiler
+**The Problem:** Traditional weather apps overload users with raw statistics—humidity percentages, UV indexes, and barometric pressure. Normal users don't need raw data; they need to know *what to wear*, *if they should cancel their outdoor plans*, and *how the weather actually feels*.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**The Solution:** WeatherWise bridges the gap between complex meteorological data and daily human life. Instead of just displaying a forecast, an integrated **Artificial Intelligence (AI)** engine analyzes the 24-hour timeline and proactively acts as a lifestyle assistant.
 
-## Expanding the ESLint configuration
+## 🧠 The Role of Machine Learning & AI
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+This project heavily leverages **LLM (Large Language Models)** to provide real value, answering the hackathon criteria for *Meaningful Use of AI Tools*:
+
+*   **Model:** Google Gemini 2.5 Flash (via OpenRouter API).
+*   **The Approach:** A strictly formatted, low-latency system prompt analyzes over 20+ data points (including hourly probability of precipitation, wind gusts, and air quality).
+*   **Value Add 1 (Lifestyle Insights):** Dynamically outputs highly narrative advice categorized by **Activity**, **Clothing**, and **Health**.
+*   **Value Add 2 (Collision Detection):** Cross-references user-scheduled events (handled within the app's Dynamic Calendar) against incoming dangerous weather timelines to give proactive alerts.
+*   **Resilience (Smart Offline):** If the AI service times out, WeatherWise smoothly injects rule-based offline suggestions without the UI crashing.
+
+## 🛠 Tech Stack & Architecture
+
+Built with a hyper-focus on clean code, readability, and performance. The architecture utilizes custom hooks to separate logic from UI components.
+
+- **Frontend:** React 19 + Vite
+- **Styling:** Vanilla CSS (Glassmorphism design language) + Framer Motion (micro-animations)
+- **Data Fetching:** Axios
+- **Weather APIs:** Open-Meteo (Weather Timeline, AQI) + BigDataCloud (Geocoding)
+- **AI Infrastructure:** OpenRouter API
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js (v18+)
+- OpenRouter or Gemini API Key
+
+### Installation
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/yourusername/weatherwise.git
+   cd weatherwise
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Setup Environment Variables:
+   Create a `.env.local` file in the root directory and add your API key:
+   ```env
+   VITE_OPENROUTER_API_KEY="your-api-key-here"
+   ```
+
+4. Run the development server:
+   ```bash
+   npm run dev
+   ```
+
+5. Open your browser and navigate to `http://localhost:5173`.
+
+## 📐 Project Structure
+
+```
+src/
+├── components/       # Presentational UI components (Cards, Headers, Panels)
+├── hooks/            # Business logic separation (e.g., useWeather.js)
+├── services/         # API integrations (weatherApi.js, geminiApi.js, recommendationEngine.js)
+├── utils/            # Helper functions
+├── App.jsx           # Main Application Container
+└── index.css         # Foundational CSS and Custom Design Tokens
+```
+
+## 👥 Meet the Team
+* [Your Name] - Role/Position
+
+*(Built for the Hackathon 2026)*

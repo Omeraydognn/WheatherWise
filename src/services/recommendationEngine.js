@@ -7,7 +7,7 @@ const CACHE_TTL = 15 * 60 * 1000;
 /**
  * Build prompt for Gemini from weather data
  */
-const buildPrompt = (weather, hourly, airQuality, userContext, events) => {
+const buildPrompt = (weather, hourly, airQuality, events) => {
   const now = new Date();
   const hour = now.getHours();
   const timeOfDay = hour < 6 ? 'night' : hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : hour < 21 ? 'evening' : 'night';
@@ -44,13 +44,13 @@ LIVE SENSOR DATA:`;
   }
 
   prompt += `\n\nOUTPUT RULES:
-1. Generate exactly 5-7 insights.
+1. Generate exactly 4-5 distinct insights strictly using these categories: "Summary", "Clothing", "Activity", "Rain", "Health". DO NOT generate anything related to "UV" or "Comfort".
 2. The VERY FIRST item MUST be category "Summary": a 1-2 sentence conversational weather overview for the hero banner.
-3. Each insight MUST be 2-3 sentences and reference SPECIFIC data points (exact temperatures, percentages, times).
-4. ABSOLUTELY NO EMOJIS.
-5. Be decisive and specific. Instead of "it might rain", say "Rain probability peaks at 65% around 15:00 with 12km/h winds."
-6. Anticipate trend shifts: if weather changes significantly in the next hours, highlight the transition window.
-7. When mentioning times, use 24-hour format (e.g., 14:00, 18:00).`;
+3. CRITICAL - 'Clothing' and 'Activity' are the MAIN features: Make the text for these categories extremely detailed, highly descriptive, and beautiful. Provide real lifestyle value. For example, instead of "wear a jacket", write "The crisp afternoon breeze means layering is your best friend today. A stylish cardigan or a light jacket over a breathable tee will keep you perfectly comfortable as the temperature drops later."
+4. TONE: Be highly conversational, friendly, and act like an elite personal human assistant.
+5. ACTIONABLE ADVICE: DO NOT repeat raw numbers (like exact temperatures or wind speeds) unless absolutely critical. The user already sees full sensor data on their screen. Focus purely on actionable ADVICE and how it FEELS.
+6. ABSOLUTELY NO EMOJIS.
+7. Anticipate trend shifts: if weather changes significantly, highlight it conversationally.`;
 
   // DYNAMIC CALENDAR INTEGRATION
   if (events && events.length > 0) {
@@ -65,24 +65,15 @@ The user has the following events planned:`;
 - Example: "Your 15:00 Picnic faces 65% rain probability and 30km/h gusts. The window between 10:00-12:00 shows 0% rain and calm 8km/h winds — consider an earlier start."`;
   }
 
-  // Inject User Custom Context
-  if (userContext && userContext.trim().length > 0) {
-    prompt += `\n\nUSER QUESTION / PLAN: "${userContext}"
 
-You MUST deeply analyze this request using the full 24-hour forecast data:
-- If the user asks about timing (e.g., "when should I run?"), scan ALL 24 hours and find the optimal window. Your FIRST insight (after Summary) MUST be category "Time" with the exact best hour AND a data-driven justification referencing at least 3 metrics (temp, wind, rain, UV).
-- If the user asks a yes/no question (e.g., "should I wash my car?"), give a definitive answer with forecast-backed reasoning.
-- If the user describes an activity, provide tailored preparation advice specific to that activity and current conditions.
-- Always compare multiple time slots to show you've analyzed the full day, not just current conditions.`;
-  }
 
-  prompt += `\n\nRespond ONLY with a valid JSON array:
+  prompt += `\n\nRespond ONLY with a valid JSON array. Example structure:
 [
-  {"category": "Summary", "advice": "Your hero banner overview"},
-  {"category": "Clothing", "advice": "Your detailed, data-backed insight"}
-]
-
-Valid categories: Summary, Time, Alert, Clothing, Rain, Activity, UV, Wind, Travel, Comfort, Health.`;
+  {"category": "Summary", "advice": "It's a beautiful, breezy afternoon ahead, perfect for outdoor activities."},
+  {"category": "Answer", "advice": "Yes, you can definitely wash your car today. The sky will remain completely clear..."},
+  {"category": "Clothing", "advice": "Since the evening will introduce a noticeable chill, layering is essential. I highly recommend pairing a breathable cotton shirt with a cozy outer layer."},
+  {"category": "Activity", "advice": "The mild temperatures and calm breeze make this an extraordinary day for outdoor sports or cycling."}
+]`;
 
   return prompt;
 };
@@ -122,20 +113,19 @@ const getFallbackRecommendations = (weather) => {
 /**
  * Get AI-powered recommendations for current weather
  */
-export const getRecommendations = async (weather, hourly = [], airQuality = null, userContext = null, events = []) => {
+export const getRecommendations = async (weather, hourly = [], airQuality = null, events = []) => {
   if (!weather) return getFallbackRecommendations({});
 
-  const sanitizedContext = userContext ? userContext.replace(/\s+/g, '-').slice(0, 50) : 'default';
   const eventHash = events && events.length > 0 ? `evt-${events.length}` : 'no-evt';
-  const cacheKey = `${weather.city}-${weather.temp}-${weather.condition}-${sanitizedContext}-${eventHash}-noemoji`;
-  
+  const cacheKey = `${weather.city}-${weather.temp}-${weather.condition}-${eventHash}-v6-noemoji`;
+
   const cached = cache.get(cacheKey);
   if (cached && (Date.now() - cached.timestamp < CACHE_TTL)) {
     return cached.data;
   }
 
   try {
-    const prompt = buildPrompt(weather, hourly, airQuality, userContext, events);
+    const prompt = buildPrompt(weather, hourly, airQuality, events);
     const response = await callGemini(prompt);
     const recommendations = parseGeminiJSON(response);
 

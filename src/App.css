@@ -58,6 +58,12 @@
   color: var(--color-white-70);
 }
 
+.error-hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-white-50);
+  margin-top: var(--space-xs);
+}
+
 .error-retry {
   background: var(--color-white-15);
   border: 1px solid var(--color-white-30);

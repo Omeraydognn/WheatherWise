@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   FaTshirt, 
   FaUmbrella, 
@@ -10,8 +10,6 @@ import {
   FaHeart, 
   FaInfoCircle,
   FaClock,
-  FaMicrophone,
-  FaStopCircle,
   FaExclamationTriangle,
   FaVolumeUp
 } from 'react-icons/fa';
@@ -32,41 +30,8 @@ const getCategoryIcon = (category) => {
   return <FaInfoCircle />;
 };
 
-const RecommendationPanel = ({ recommendations, loading, onAskAI }) => {
-  const [inputText, setInputText] = useState('');
-  const [isListening, setIsListening] = useState(false);
+const RecommendationPanel = ({ recommendations, loading }) => {
   const [isSpeaking, setIsSpeaking] = useState(false);
-  
-  const recognitionRef = useRef(null);
-
-  useEffect(() => {
-    // Initialize Speech Recognition
-    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      recognitionRef.current = new SpeechRecognition();
-      recognitionRef.current.continuous = false;
-      recognitionRef.current.interimResults = false;
-      recognitionRef.current.lang = 'tr-TR';
-
-      recognitionRef.current.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        setInputText(transcript);
-        if (onAskAI) {
-           onAskAI(transcript); // Automatically submit after voice stops
-           setInputText('');
-        }
-      };
-
-      recognitionRef.current.onerror = (event) => {
-        console.error("Speech recognition error", event.error);
-        setIsListening(false);
-      };
-
-      recognitionRef.current.onend = () => {
-        setIsListening(false);
-      };
-    }
-  }, [onAskAI]);
 
   // Read the first recommendation aloud if a new one arrives and we aren't loading
   useEffect(() => {
@@ -78,22 +43,6 @@ const RecommendationPanel = ({ recommendations, loading, onAskAI }) => {
     }
   }, [recommendations, loading]);
 
-  const toggleListen = () => {
-    if (isListening) {
-      recognitionRef.current?.stop();
-      setIsListening(false);
-    } else {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      setInputText('');
-      try {
-        recognitionRef.current?.start();
-        setIsListening(true);
-      } catch (e) {
-        console.error(e);
-      }
-    }
-  };
-
   const readAloud = (text) => {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
@@ -102,7 +51,7 @@ const RecommendationPanel = ({ recommendations, loading, onAskAI }) => {
     utterance.onstart = () => setIsSpeaking(true);
     utterance.onend = () => setIsSpeaking(false);
     
-    // Attempting to pick a premium English voice (Google, Samantha, Alex or Daniel for Mac)
+    // Attempting to pick a premium English voice
     const voices = window.speechSynthesis.getVoices();
     const engVoice = voices.find(v => 
       (v.name.includes('Google US English') || v.name === 'Samantha' || v.name === 'Alex' || v.name === 'Daniel') 
@@ -113,42 +62,11 @@ const RecommendationPanel = ({ recommendations, loading, onAskAI }) => {
     window.speechSynthesis.speak(utterance);
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (inputText.trim() && onAskAI) {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      onAskAI(inputText);
-      setInputText('');
-    }
-  };
-
   return (
     <div className="rec-panel animate-fadeInUp delay-3" id="recommendation-panel">
       <div className="rec-header">
         <span className="rec-title">Today's Insights</span>
       </div>
-
-      <form className="ai-chat-form" onSubmit={handleSubmit}>
-        <button 
-          type="button" 
-          className={`ai-mic-btn ${isListening ? 'listening' : ''}`} 
-          onClick={toggleListen} 
-          title="Sesli Komut (J.A.R.V.I.S)"
-        >
-          {isListening ? <FaStopCircle size={18} /> : <FaMicrophone size={18} />}
-        </button>
-        <input
-          type="text"
-          className="ai-chat-input"
-          placeholder="Add context or ask a question (e.g., Should I wash my car?)"
-          value={inputText}
-          onChange={(e) => setInputText(e.target.value)}
-          disabled={loading || isListening}
-        />
-        <button type="submit" className="ai-chat-submit" disabled={loading || !inputText.trim() || isListening}>
-          {loading ? '...' : 'Ask'}
-        </button>
-      </form>
 
       {loading ? (
         <div className="rec-grid">
@@ -164,7 +82,7 @@ const RecommendationPanel = ({ recommendations, loading, onAskAI }) => {
         </div>
       ) : (
         <div className="rec-grid">
-          {recommendations?.filter(r => r.category !== 'Summary').map((rec, i) => {
+          {recommendations?.filter(r => r.category && !r.category.toLowerCase().includes('summary')).map((rec, i) => {
             const isAlert = rec.category.toLowerCase().includes('alert');
             return (
               <div className={`rec-card glass-card ${isAlert ? 'alert-card' : ''}`} key={`insight-${i}`}>

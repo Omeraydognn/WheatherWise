@@ -1,5 +1,6 @@
 import { FaClock, FaDroplet } from 'react-icons/fa6';
 import { formatTemp, formatTime } from '../utils/formatters';
+import { motion } from 'framer-motion';
 import './HourlyForecast.css';
 
 const getIconUrl = (icon) => {
@@ -17,9 +18,26 @@ const HourlyForecast = ({ hourly }) => {
       <div className="hourly-header">
         <span className="hourly-title"><FaClock style={{marginRight: '8px'}} /> 24-Hour Forecast</span>
       </div>
-      <div className="hourly-scroll-container">
+      <motion.div className="hourly-scroll-container"
+       variants={{
+        hidden: { opacity: 0 },
+        show: {
+          opacity: 1,
+          transition: {
+            staggerChildren: 0.1
+          }
+        }
+      }}
+      initial="hidden"
+      animate="show"
+      >
         {hourly.map((hour, index) => (
-          <div className="hourly-item" key={hour.dt}>
+          <motion.div 
+            className="hourly-item" 
+            key={hour.dt}
+            variants={{ hidden: { opacity: 0, x: 20 }, show: { opacity: 1, x: 0 } }}
+            whileHover={{ scale: 1.05 }}
+          >
             <span className="hourly-time">
               {index === 0 ? 'Now' : formatTime(hour.dt)}
             </span>
@@ -33,9 +51,9 @@ const HourlyForecast = ({ hourly }) => {
             <span className="hourly-pop">
               <span className="pop-drop"><FaDroplet size={10} color="#87ceeb" /></span> {hour.pop}%
             </span>
-          </div>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
     </div>
   );
 };
